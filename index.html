@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#173d35" />
+  <title>Proof — Notice what is changing</title>
+  <style>
+    :root{--ink:#18342f;--muted:#64756e;--paper:#fbf8f1;--card:#fffdf8;--line:#dfdfd2;--leaf:#2d6b59;--warm:#e9b479;--shadow:0 18px 45px #173d3518}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#f4e5cf 0,transparent 29rem),var(--paper);color:var(--ink);font:16px/1.5 ui-rounded,"Avenir Next",system-ui,sans-serif}.wrap{max-width:720px;margin:auto;padding:32px 20px 72px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:38px}.brand{font:700 27px Georgia,serif;letter-spacing:-1px}.brand i{color:var(--leaf);font-style:normal}.privacy{color:var(--muted);font-size:13px}.hero{margin-bottom:24px}.eyebrow{color:var(--leaf);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}h1{font:500 clamp(34px,7vw,54px)/1.06 Georgia,serif;letter-spacing:-2px;margin:10px 0 14px}p{color:var(--muted);margin:0}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:var(--shadow)}.question{padding:22px 0;border-bottom:1px solid var(--line)}.question:first-child{padding-top:0}.question:last-child{border:0;padding-bottom:0}label{display:block;font:500 22px/1.2 Georgia,serif;margin-bottom:7px}small{color:var(--muted);display:block;margin-bottom:12px}textarea{width:100%;border:1px solid #cbd5cd;border-radius:12px;background:#fff;padding:13px;font:16px/1.45 inherit;resize:vertical;min-height:84px;color:var(--ink)}textarea:focus{outline:3px solid #e3f0e9;border-color:var(--leaf)}button{border:0;border-radius:999px;background:var(--leaf);color:white;font:700 16px inherit;padding:14px 22px;cursor:pointer;margin-top:23px;width:100%}button:hover{background:#225648}.note{text-align:center;font-size:13px;margin-top:14px}.hidden{display:none}.summary{margin-top:28px}.summary h2{font:500 31px Georgia,serif;letter-spacing:-1px;margin:0 0 8px}.entry{background:#f1f6f2;border-left:4px solid var(--warm);padding:15px 16px;border-radius:0 12px 12px 0;margin:18px 0;color:var(--ink)}.entry strong{display:block;margin-bottom:4px}.week{border-top:1px solid var(--line);margin-top:22px;padding-top:19px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:35px}@media(max-width:500px){.wrap{padding-top:22px}.card{padding:19px}label{font-size:20px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><div class="brand">pro<i>o</i>f</div><div class="privacy">Private to this device</div></header>
+    <section class="hero"><div class="eyebrow" id="date"></div><h1>Notice what is<br>changing.</h1><p>A small evening pause for the progress your inner critic may miss.</p></section>
+    <form class="card" id="checkin">
+      <div class="question"><label for="better">What went a little better today?</label><small>Even a pause, a choice, or a small act of care counts.</small><textarea id="better" required></textarea></div>
+      <div class="question"><label for="hard">What was hard, and what did I need?</label><small>Name it without having to solve it.</small><textarea id="hard" required></textarea></div>
+      <div class="question"><label for="focus">What is one kind focus for tomorrow?</label><small>Keep it gentle and possible.</small><textarea id="focus" required></textarea></div>
+      <button type="submit">Keep this proof</button>
+    </form>
+    <p class="note">No streaks. No pressure. Just a record of what matters.</p>
+    <section id="summary" class="summary hidden"></section>
+    <p class="footer">Proof supports personal reflection; it is not therapy or medical care.</p>
+  </main>
+  <script>
+    const key='proof-checkins-v1', form=document.querySelector('#checkin'), summary=document.querySelector('#summary');
+    document.querySelector('#date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(new Date());
+    const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const entries=()=>JSON.parse(localStorage.getItem(key)||'[]');
+    function render(){const all=entries();if(!all.length){summary.classList.add('hidden');return}const recent=all.slice(-7).reverse();summary.classList.remove('hidden');summary.innerHTML=`<h2>Your evidence of progress</h2><p>Small things count. Here is what you have noticed recently.</p>${recent.map(e=>`<article class="entry"><strong>${new Date(e.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</strong><span>${esc(e.better)}</span></article>`).join('')}<div class="week"><strong>A gentle next step</strong><p>${esc(recent[0].focus)}</p></div>`}
+    form.addEventListener('submit',e=>{e.preventDefault();const record={at:new Date().toISOString(),better:better.value.trim(),hard:hard.value.trim(),focus:focus.value.trim()};localStorage.setItem(key,JSON.stringify([...entries(),record]));form.reset();render();summary.scrollIntoView({behavior:'smooth',block:'start'})});render();
+  </script>
+</body>
+</html>
